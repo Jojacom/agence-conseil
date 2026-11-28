@@ -39,10 +39,13 @@ const items = limit ? filtered.slice(0, limit) : filtered;
             <ul class="mt-10 columns-1 sm:columns-2 lg:columns-3 gap-6 [&>li]:mb-6">
                 {items.map((r) => (
                     <li class="break-inside-avoid">
-                        <figure class="rounded-2xl border border-box-border bg-box-bg overflow-hidden">
-                            <a href={r.image} class="block bg-white" target="_blank" rel="noopener">
-                                <img src={r.image} alt={r.alt} width={r.width} height={r.height} loading="lazy" decoding="async" class="w-full h-auto" />
-                                <span class="sr-only"> (agrandir l'image dans un nouvel onglet)</span>
+                        <figure class="group rounded-2xl border border-box-border bg-box-bg overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-box-shadow focus-within:-translate-y-1">
+                            <a href={r.image} class="relative block bg-white overflow-hidden" target="_blank" rel="noopener" data-lightbox data-caption={`${r.client} · ${r.title}`}>
+                                <img src={r.image} alt={r.alt} width={r.width} height={r.height} loading="lazy" decoding="async" class="w-full h-auto transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                                <span aria-hidden="true" class="absolute right-3 top-3 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/55 text-white opacity-0 scale-90 transition duration-300 group-hover:opacity-100 group-hover:scale-100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
+                                </span>
+                                <span class="sr-only"> (agrandir l'image)</span>
                             </a>
                             <figcaption class="px-4 py-3">
                                 <span class="block font-semibold text-heading-1">{r.client}</span>
@@ -56,5 +59,100 @@ const items = limit ? filtered.slice(0, limit) : filtered;
                 <a href="/realisations/" class="inline-block mt-2 font-semibold text-primaryv dark:text-primary underline-offset-4 hover:underline">Voir toutes nos réalisations ({filtered.length}) →</a>
             )}
         </Container>
+
+        <!-- Visionneuse plein écran (sans JavaScript, le lien ouvre simplement l'image) -->
+        <dialog class="lightbox m-auto h-dvh max-h-none w-screen max-w-none bg-black/92 p-0 text-white backdrop:bg-black/70" aria-label="Visionneuse des réalisations" data-lightbox-dialog>
+            <div class="flex h-full flex-col">
+                <div class="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+                    <p class="text-sm sm:text-base font-semibold" data-lightbox-caption aria-live="polite"></p>
+                    <button type="button" class="inline-flex w-11 h-11 flex-none items-center justify-center rounded-full bg-white/10 hover:bg-white/20" data-lightbox-close aria-label="Fermer la visionneuse">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <div class="relative flex flex-1 min-h-0 items-center justify-center px-2 pb-4 sm:px-16" data-lightbox-stage>
+                    <img src="" alt="" class="lightbox-img max-h-full max-w-full rounded-lg object-contain" data-lightbox-img />
+                    <button type="button" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 inline-flex w-11 h-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" data-lightbox-prev aria-label="Réalisation précédente">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button type="button" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 inline-flex w-11 h-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" data-lightbox-next aria-label="Réalisation suivante">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </div>
+                <p class="pb-4 text-center text-xs text-white/70" data-lightbox-count></p>
+            </div>
+        </dialog>
     </section>
 )}
+
+<style>
+    @media (prefers-reduced-motion: no-preference) {
+        .lightbox[open] .lightbox-img {
+            animation: lightbox-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        @keyframes lightbox-in {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+        }
+    }
+</style>
+
+<script>
+    // Visionneuse : clic sur une réalisation, flèches, clavier (← → Échap) et glissement du doigt
+    document.querySelectorAll<HTMLElement>("#realisations").forEach((section) => {
+        const dialog = section.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
+        const links = Array.from(section.querySelectorAll<HTMLAnchorElement>("[data-lightbox]"));
+        if (!dialog || !links.length || typeof dialog.showModal !== "function") return;
+        const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
+        const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
+        const counter = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
+        let current = 0;
+        let opener: HTMLElement | null = null;
+
+        const show = (i: number) => {
+            current = (i + links.length) % links.length;
+            const link = links[current];
+            const thumb = link.querySelector("img");
+            img.src = link.href;
+            img.alt = thumb?.alt ?? "";
+            caption.textContent = link.dataset.caption ?? "";
+            counter.textContent = `${current + 1} / ${links.length}`;
+            img.style.animation = "none";
+            void img.offsetWidth;
+            img.style.animation = "";
+        };
+
+        links.forEach((link, i) =>
+            link.addEventListener("click", (e) => {
+                e.preventDefault();
+                opener = link;
+                show(i);
+                dialog.showModal();
+                document.body.classList.add("overflow-y-hidden!");
+            }),
+        );
+        dialog.addEventListener("close", () => {
+            document.body.classList.remove("overflow-y-hidden!");
+            opener?.focus();
+        });
+        dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
+        dialog.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => show(current - 1));
+        dialog.querySelector("[data-lightbox-next]")?.addEventListener("click", () => show(current + 1));
+        dialog.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") show(current - 1);
+            if (e.key === "ArrowRight") show(current + 1);
+        });
+        // Clic sur le fond : fermeture
+        dialog.addEventListener("click", (e) => {
+            if (e.target === dialog || (e.target as HTMLElement).hasAttribute("data-lightbox-stage")) dialog.close();
+        });
+        // Glissement du doigt
+        let startX = 0;
+        dialog.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
+        dialog.addEventListener("touchend", (e) => {
+            const dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+        });
+    });
+</script>
