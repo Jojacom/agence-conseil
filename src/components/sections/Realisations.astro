@@ -15,8 +15,6 @@ export interface Props {
     showAllLink?: boolean;
     /** Niveau du titre (h1 sur la page dédiée) */
     as?: "h1" | "h2";
-    /** Vitrine horizontale qui défile avec la page (accueil) */
-    showcase?: boolean;
 }
 
 const {
@@ -26,7 +24,6 @@ const {
     limit,
     showAllLink = false,
     as = "h2",
-    showcase = false,
 } = Astro.props;
 const filtered = categories ? realisations.filter((r) => categories.includes(r.category)) : realisations;
 const items = limit ? filtered.slice(0, limit) : filtered;
@@ -34,48 +31,6 @@ const items = limit ? filtered.slice(0, limit) : filtered;
 
 {items.length > 0 && (
     <section id="realisations" aria-labelledby="realisations-titre">
-        {showcase ? (
-        <div class="relative" data-showcase>
-            <div class="lg:sticky lg:top-0 lg:h-dvh lg:flex lg:flex-col lg:justify-center overflow-x-clip" data-showcase-pin>
-                <Container className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
-                    <div class="max-w-2xl">
-                        <Title id="realisations-titre" as={as}>{title}</Title>
-                        <Paragraph className="mt-4">{intro}</Paragraph>
-                    </div>
-                    <div class="hidden lg:block w-48 flex-none" aria-hidden="true">
-                        <p class="text-right text-sm font-semibold text-heading-3"><span data-showcase-count>1</span> / {items.length}</p>
-                        <div class="mt-2 h-1.5 rounded-full bg-box-border overflow-hidden">
-                            <div class="h-full w-full rounded-full bg-primaryv dark:bg-primary origin-left" style="transform: scaleX(0)" data-showcase-bar></div>
-                        </div>
-                    </div>
-                </Container>
-                <ul class="showcase-track mt-10 flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8 md:scroll-pl-14 pb-6 px-5 sm:px-8 md:px-14 lg:overflow-visible lg:px-[max(1.25rem,calc((100vw-80rem)/2+1.25rem))] will-change-transform" data-showcase-track data-no-reveal>
-                    {items.map((r) => (
-                        <li class="flex-none w-[78vw] sm:w-[22rem] lg:w-[27rem] snap-start">
-                            <figure class="group h-full rounded-3xl border border-box-border bg-box-bg overflow-hidden transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-box-shadow">
-                                <a href={r.image} class="relative flex items-center justify-center h-72 lg:h-[46vh] bg-white overflow-hidden" target="_blank" rel="noopener" data-lightbox data-caption={`${r.client} · ${r.title}`}>
-                                    <img src={r.image} alt={r.alt} width={r.width} height={r.height} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
-                                    <span class="sr-only"> (agrandir l'image)</span>
-                                </a>
-                                <figcaption class="px-5 py-4">
-                                    <span class="block font-semibold text-heading-1">{r.client}</span>
-                                    <span class="block text-sm text-heading-3">{r.title} · {r.category}</span>
-                                </figcaption>
-                            </figure>
-                        </li>
-                    ))}
-                    {showAllLink && (
-                        <li class="flex-none w-[78vw] sm:w-[22rem] lg:w-[20rem] snap-start">
-                            <a href="/realisations/" class="group flex h-full min-h-72 flex-col justify-center rounded-3xl bg-primaryv p-8 text-white transition hover:bg-[#8f443e]">
-                                <span class="text-3xl font-bold leading-tight">Voir toutes nos réalisations</span>
-                                <span class="mt-4 text-lg">{filtered.length} projets <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-2">→</span></span>
-                            </a>
-                        </li>
-                    )}
-                </ul>
-            </div>
-        </div>
-        ) : (
         <Container>
             <div class="max-w-2xl">
                 <Title id="realisations-titre" as={as} className={as === "h1" ? "text-3xl/tight sm:text-4xl/tight md:text-5xl/tight font-bold" : ""}>{title}</Title>
@@ -104,7 +59,6 @@ const items = limit ? filtered.slice(0, limit) : filtered;
                 <a href="/realisations/" class="inline-block mt-2 font-semibold text-primaryv dark:text-primary underline-offset-4 hover:underline">Voir toutes nos réalisations ({filtered.length}) →</a>
             )}
         </Container>
-        )}
 
         <!-- Visionneuse plein écran (sans JavaScript, le lien ouvre simplement l'image) -->
         <dialog class="lightbox m-auto h-dvh max-h-none w-screen max-w-none bg-black/92 p-0 text-white backdrop:bg-black/70" aria-label="Visionneuse des réalisations" data-lightbox-dialog>
@@ -145,49 +99,6 @@ const items = limit ? filtered.slice(0, limit) : filtered;
 </style>
 
 <script>
-    // Vitrine : sur grand écran, le défilement vertical fait avancer les réalisations horizontalement
-    const showcase = document.querySelector<HTMLElement>("[data-showcase]");
-    const track = showcase?.querySelector<HTMLElement>("[data-showcase-track]");
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (showcase && track) {
-        const bar = showcase.querySelector<HTMLElement>("[data-showcase-bar]");
-        const count = showcase.querySelector<HTMLElement>("[data-showcase-count]");
-        const cards = track.querySelectorAll("li");
-        let distance = 0;
-        const layout = () => {
-            if (desktop.matches && !calm.matches) {
-                distance = Math.max(0, track.scrollWidth - window.innerWidth);
-                showcase.style.height = `${window.innerHeight + distance}px`;
-            } else {
-                distance = 0;
-                showcase.style.height = "";
-                track.style.transform = "";
-            }
-            update();
-        };
-        let ticking = false;
-        const update = () => {
-            ticking = false;
-            if (!distance) return;
-            const top = showcase.getBoundingClientRect().top;
-            const p = Math.min(1, Math.max(0, -top / distance));
-            track.style.transform = `translateX(${-p * distance}px)`;
-            if (bar) bar.style.transform = `scaleX(${p})`;
-            if (count) count.textContent = String(Math.min(cards.length - 1, Math.round(p * (cards.length - 2))) + 1);
-        };
-        window.addEventListener("scroll", () => {
-            if (!ticking) {
-                ticking = true;
-                requestAnimationFrame(update);
-            }
-        }, { passive: true });
-        window.addEventListener("resize", layout);
-        desktop.addEventListener("change", layout);
-        window.addEventListener("load", layout);
-        layout();
-    }
-
     // Visionneuse : clic sur une réalisation, flèches, clavier (← → Échap) et glissement du doigt
     document.querySelectorAll<HTMLElement>("#realisations").forEach((section) => {
         const dialog = section.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");

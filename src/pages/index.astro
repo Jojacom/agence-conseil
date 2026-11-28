@@ -9,25 +9,24 @@ import Proof from '../components/sections/Proof.astro';
 import Realisations from '../components/sections/Realisations.astro';
 import LatestPosts from '../components/sections/LatestPosts.astro';
 import WaxBand from '../components/shared/WaxBand.astro';
-import Marquee from '../components/sections/Marquee.astro';
-import Statement from '../components/sections/Statement.astro';
+import WaxThread from '../components/shared/WaxThread.astro';
 ---
 
 <Layout title="JOJACOM – Agence de communication digitale à Dakar, Sénégal">
 	<main id="contenu" class="flex flex-col gap-y-20 md:gap-y-32 overflow-x-clip">
-		<Hero/>
+		<!-- Ouverture « Le Feed » : l'écran du téléphone devient la section des services -->
 		<div>
+			<Hero/>
+			<Services/>
 			<WaxBand/>
-			<Marquee/>
-			<WaxBand/>
+			<WaxThread/>
 		</div>
-		<Services/>
-		<Statement/>
-		<Realisations limit={8} showAllLink showcase/>
+		<Realisations limit={6} showAllLink/>
 		<Method/>
 		<AboutUs/>
 		<Proof/>
 		<LatestPosts/>
+		<WaxThread/>
 		<Contact/>
 	</main>
 </Layout>

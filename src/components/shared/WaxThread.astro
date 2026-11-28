@@ -1,0 +1,47 @@
+---
+// Fil wax : la signature de JOJACOM. Trois fils aux couleurs de la charte se dessinent au défilement.
+// Décoratif uniquement. Sans animation, le motif s'affiche entier.
+const W = 1200;
+const zig = (y0: number, amp: number, step: number, phase = 0) => {
+    let d = `M0 ${y0}`;
+    for (let x = step / 2, i = 0; x <= W + step; x += step / 2, i++) d += ` L${x} ${y0 + ((i + phase) % 2 === 0 ? -amp : amp)}`;
+    return d;
+};
+---
+<div aria-hidden="true" class="wax-thread relative h-20 sm:h-28 w-full overflow-hidden" data-wax-thread>
+    <svg viewBox={`0 0 ${W} 120`} preserveAspectRatio="none" class="absolute inset-0 h-full w-full">
+        <path d={zig(60, 34, 80)} fill="none" stroke="#F28729" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" pathLength="1" />
+        <path d={zig(60, 34, 80, 1)} fill="none" stroke="#A6524B" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" pathLength="1" />
+        <path d={`M0 60 L${W} 60`} fill="none" stroke="#172554" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" class="dark:stroke-white/40" />
+    </svg>
+</div>
+
+<style>
+    :global(html.motion-ok) .wax-thread path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: var(--draw, 1);
+    }
+</style>
+
+<script>
+    // Le fil se dessine pendant qu'il traverse l'écran
+    if (document.documentElement.classList.contains("motion-ok")) {
+        const threads = Array.from(document.querySelectorAll<HTMLElement>("[data-wax-thread]"));
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            for (const t of threads) {
+                const r = t.getBoundingClientRect();
+                const p = Math.min(1, Math.max(0, (window.innerHeight - r.top) / (window.innerHeight * 0.75)));
+                t.style.setProperty("--draw", String(1 - p));
+            }
+        };
+        window.addEventListener("scroll", () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        update();
+    }
+</script>

@@ -1,158 +1,242 @@
 ---
+// Ouverture « Le Feed » : un téléphone affiche une publication JOJACOM.
+// Au défilement, les notifications arrivent, puis le téléphone avance jusqu'à ce que son écran
+// devienne la page (qui enchaîne sur les services en stories).
+// Sans JavaScript ou avec « réduire les animations », la section reste une ouverture classique et statique.
 import BtnLink from "../shared/BtnLink.astro";
 import Container from "../shared/Container.astro";
 import Paragraph from "../shared/Paragraph.astro";
+import svgLogo from "../../images/logo.svg";
 import { site, whatsappLink } from "../../utils/site";
 
-// Titre découpé mot par mot pour l'animation d'ouverture
-const words = ["Transformez", "vos", "abonnés", "en"];
-// Pastilles flottantes autour de l'image (décoratives)
-const chips = [
-    { text: "Réseaux sociaux", pos: "left-[-1rem] top-[12%]", d: "0s" },
-    { text: "Sites web", pos: "right-[-1rem] top-[38%]", d: "-2s" },
-    { text: "Publicité en ligne", pos: "left-[6%] bottom-[8%]", d: "-4s" },
+// Notifications d'illustration (aucun chiffre, aucun nom de client)
+const notifications = [
+    { icon: "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0", text: "Nouvel abonné" },
+    { icon: "M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z", text: "Nouveau message WhatsApp" },
+    { icon: "M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z", text: "Nouvelle demande de devis" },
 ];
 ---
 
-<section id="accueil" class="relative pt-6 sm:pt-16 lg:pt-24 isolate">
-    <!-- Halos colorés qui dérivent lentement en arrière-plan -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div class="hero-blob absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-secondary/25 blur-3xl"></div>
-        <div class="hero-blob absolute top-1/3 right-[-6rem] w-[26rem] h-[26rem] rounded-full bg-primaryv/20 blur-3xl [animation-delay:-6s]"></div>
-        <div class="hero-blob absolute bottom-[-8rem] left-1/3 w-[22rem] h-[22rem] rounded-full bg-[#0F7A41]/15 blur-3xl [animation-delay:-12s]"></div>
-    </div>
-
-    <Container className="flex flex-col lg:flex-row gap-10 lg:gap-12">
-        <div class="relative flex flex-col items-center text-center lg:text-left lg:py-7 xl:py-8 lg:items-start lg:max-w-none max-w-3xl mx-auto lg:mx-0 lg:flex-1 lg:w-1/2">
-            <h1 class="text-3xl/tight sm:text-4xl/tight md:text-5xl/tight xl:text-6xl/tight font-bold text-heading-1">
-                {words.map((w, i) => (
-                    <>
-                        <span class="hero-word-mask"><span class="hero-word" style={`--d:${80 + i * 90}ms`}>{w}</span></span>{" "}
-                    </>
-                ))}
-                <span class="hero-word-mask"><span class="hero-word" style={`--d:${80 + words.length * 90}ms`}><span class="hero-mark text-primaryv dark:text-primary">clients</span>.</span></span>
-            </h1>
-            <Paragraph className="mt-8 hero-in [--d:560ms]">
-                Stratégie, création de contenu, gestion des réseaux sociaux et publicité sur Facebook, Instagram et Google&nbsp;:
-                JOJACOM, agence de communication digitale à Dakar, accompagne les entreprises sénégalaises pour gagner en visibilité et en ventes.
-            </Paragraph>
-            <div style="--d:680ms" class="hero-in mt-10 w-full flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <span class="magnetic inline-flex" data-magnetic>
-                    <BtnLink href={whatsappLink()} target="_blank" variant="whatsapp" text="Écrire sur WhatsApp" className="w-full">
+<section id="accueil" class="feed-hero relative" data-feed>
+    <div class="feed-stage relative" data-feed-stage>
+        <Container className="feed-grid relative h-full grid lg:grid-cols-2 items-center gap-10 lg:gap-12 pt-6 sm:pt-12 lg:pt-0">
+            <!-- Texte réel de l'ouverture (titre principal de la page) -->
+            <div class="feed-copy relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left max-w-3xl mx-auto lg:mx-0" data-feed-copy data-hide-float>
+                <h1 style="--d:80ms" class="hero-in text-4xl/tight sm:text-5xl/tight xl:text-6xl/tight font-bold text-heading-1">
+                    Transformez vos abonnés en <span class="hero-mark text-primaryv dark:text-primary">clients</span>.
+                </h1>
+                <Paragraph className="mt-6 hero-in [--d:200ms]">
+                    Stratégie, création de contenu, gestion des réseaux sociaux et publicité sur Facebook, Instagram et Google&nbsp;:
+                    JOJACOM accompagne les entreprises sénégalaises pour gagner en visibilité et en ventes.
+                </Paragraph>
+                <div style="--d:320ms" class="hero-in mt-8 w-full flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+                    <BtnLink href={whatsappLink()} target="_blank" variant="whatsapp" text="Écrire sur WhatsApp">
                         <span class="sr-only"> (nouvel onglet)</span>
                     </BtnLink>
-                </span>
-                <span class="magnetic inline-flex" data-magnetic>
-                    <BtnLink href="#contact" text="Parlons de votre projet" variant="secondary" className="w-full" />
-                </span>
+                    <BtnLink href={`tel:${site.phoneHref}`} variant="secondary" text={`Appeler le ${site.phoneDisplay}`} />
+                </div>
+                <p style="--d:420ms" class="hero-in mt-4 text-sm font-semibold text-heading-2">Réponse immédiate sur WhatsApp et par téléphone · {site.district}, {site.city}</p>
             </div>
-            <p style="--d:780ms" class="hero-in mt-4 text-sm font-semibold text-heading-2">Réponse immédiate sur WhatsApp et par téléphone.</p>
-            <p style="--d:860ms" class="hero-in mt-2 text-sm text-heading-3">
-                Basés à {site.district}, {site.city} · Appels : <a href={`tel:${site.phoneHref}`} class="whitespace-nowrap font-semibold underline-offset-4 hover:underline">{site.phoneDisplay}</a>
+
+            <!-- Téléphone (décoratif : son contenu reprend le titre ci-dessus) -->
+            <div class="feed-phone-wrap relative flex justify-center lg:justify-end" aria-hidden="true">
+                <div class="feed-phone relative" data-feed-phone>
+                    <div class="feed-screen absolute inset-[3.5%] overflow-hidden rounded-[2.1rem] bg-white">
+                        <!-- Barre d'état -->
+                        <div class="flex items-center justify-between px-5 pt-3 text-[11px] font-semibold text-gray-900">
+                            <span>10:17</span>
+                            <span class="h-4 w-16 rounded-full bg-gray-900"></span>
+                            <span>4G ▮▮▮</span>
+                        </div>
+                        <!-- En-tête de la publication -->
+                        <div class="mt-3 flex items-center gap-2.5 px-4">
+                            <span class="p-[2px] rounded-full bg-linear-to-tr from-secondary via-primaryv to-primary">
+                                <img src={svgLogo.src} alt="" width="32" height="32" class="w-8 h-8 rounded-full bg-white p-0.5" />
+                            </span>
+                            <span class="leading-tight">
+                                <span class="block text-[13px] font-bold text-gray-900">jojacom</span>
+                                <span class="block text-[11px] text-gray-600">Dakar, Sénégal</span>
+                            </span>
+                        </div>
+                        <!-- Visuel -->
+                        <img src="/images/image1.webp" alt="" width="771" height="774" fetchpriority="high" class="feed-visual mt-3 aspect-square w-full object-cover" />
+                        <!-- Actions -->
+                        <div class="flex items-center gap-4 px-4 pt-3 text-gray-900">
+                            <svg viewBox="0 0 24 24" class="feed-heart w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
+                            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z" /></svg>
+                            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg>
+                        </div>
+                        <p class="px-4 pt-2 text-[13px] leading-snug text-gray-900"><b>jojacom</b> Transformez vos abonnés en clients. Écrivez-nous sur WhatsApp&nbsp;!</p>
+
+                        <!-- Notifications qui arrivent au défilement -->
+                        <div class="absolute inset-x-3 top-12 flex flex-col gap-2">
+                            {notifications.map((n, i) => (
+                                <div class="feed-notif flex items-center gap-3 rounded-2xl bg-white/95 px-3 py-2.5 shadow-lg ring-1 ring-black/5" data-feed-notif={i}>
+                                    <span class="flex w-8 h-8 flex-none items-center justify-center rounded-full bg-[#0F7A41] text-white">
+                                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d={n.icon} /></svg>
+                                    </span>
+                                    <span class="leading-tight">
+                                        <span class="block text-[11px] text-gray-600">JOJACOM · maintenant</span>
+                                        <span class="block text-[13px] font-semibold text-gray-900">{n.text}</span>
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <!-- Écran final : il devient la page -->
+                        <div class="feed-takeover absolute inset-0 bg-[#172554]" data-feed-takeover></div>
+                    </div>
+                </div>
+            </div>
+        </Container>
+
+        <!-- Message final, au premier plan quand l'écran a tout envahi -->
+        <div class="feed-final pointer-events-none absolute inset-0 flex items-center justify-center px-6" aria-hidden="true" data-feed-final>
+            <p class="max-w-4xl text-center text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight text-white">
+                Votre marque vit dans le téléphone <span class="text-secondary">de vos clients.</span>
             </p>
         </div>
-
-        <div class="flex flex-1 lg:w-1/2 lg:h-auto relative lg:max-w-none lg:mx-0 mx-auto max-w-3xl w-full [perspective:1200px]">
-            <div class="hero-tilt relative w-full lg:h-full" data-tilt>
-                <img
-                    src="/images/image1.webp"
-                    alt="Mains tapant sur un ordinateur portable, enveloppées d'un tissu wax, au-dessus d'un globe montrant l'Afrique"
-                    width="771" height="774"
-                    fetchpriority="high"
-                    class="hero-img lg:absolute lg:inset-0 lg:w-full lg:h-full rounded-3xl object-cover lg:max-h-none max-h-96 w-full shadow-2xl shadow-primaryv/20" />
-                {chips.map((c) => (
-                    <span aria-hidden="true" class={`hero-chip hidden sm:inline-flex absolute ${c.pos} items-center gap-2 rounded-full bg-white/90 dark:bg-gray-900/90 backdrop-blur px-4 py-2 text-sm font-semibold text-heading-1 shadow-lg ring-1 ring-black/5`} style={`animation-delay:${c.d}`}>
-                        <span class="w-2 h-2 rounded-full bg-secondary"></span>{c.text}
-                    </span>
-                ))}
-            </div>
-        </div>
-    </Container>
+    </div>
 </section>
 
 <style>
-    .hero-word-mask {
-        display: inline-block;
-        overflow: hidden;
-        vertical-align: bottom;
-        padding-bottom: 0.08em;
-        margin-bottom: -0.08em;
+    .feed-phone {
+        width: min(72vw, 19rem);
+        aspect-ratio: 9 / 18.5;
+        border-radius: 2.6rem;
+        background: linear-gradient(145deg, #2a2a33, #0b0b10);
+        box-shadow:
+            0 0 0 2px #3a3a44 inset,
+            0 40px 80px -20px rgb(23 37 84 / 0.45);
+        transform-origin: center;
+        will-change: transform;
     }
-    .hero-word {
-        display: inline-block;
+    .feed-takeover,
+    .feed-final {
+        opacity: 0;
     }
-    .hero-tilt {
-        transform-style: preserve-3d;
-        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-    }
-    .hero-chip {
-        transform: translateZ(40px);
-    }
-    .magnetic {
-        transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    .feed-notif {
+        opacity: 0;
+        transform: translateY(-0.75rem) scale(0.96);
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-        .hero-word {
-            animation: word-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-            animation-delay: var(--d, 0ms);
+    /* Sans scène animée : notifications visibles, pas d'écran final */
+    :global(html:not(.motion-ok)) .feed-notif {
+        opacity: 1;
+        transform: none;
+    }
+    :global(html:not(.motion-ok)) .feed-hero {
+        padding-bottom: 3rem;
+    }
+    :global(html:not(.motion-ok)) .feed-phone-wrap {
+        margin-top: 2rem;
+    }
+
+    /* Scène animée : la section est plus haute et l'écran reste épinglé pendant le défilement */
+    :global(html.motion-ok) .feed-hero {
+        height: 260vh;
+    }
+    :global(html.motion-ok) .feed-stage {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    @media (max-width: 1023px) {
+        /* Mobile : le téléphone attend sous le texte, puis monte et remplit l'écran */
+        :global(html.motion-ok) .feed-grid {
+            display: block;
+            padding-top: 1.5rem;
         }
-        @keyframes word-up {
-            from {
-                transform: translateY(105%);
-            }
-        }
-        .hero-blob {
-            animation: blob 18s ease-in-out infinite alternate;
-        }
-        @keyframes blob {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-            50% {
-                transform: translate(4rem, 2rem) scale(1.15);
-            }
-            100% {
-                transform: translate(-2rem, 3rem) scale(0.95);
-            }
-        }
-        .hero-chip {
-            animation: chip-float 6s ease-in-out infinite;
-        }
-        @keyframes chip-float {
-            0%,
-            100% {
-                transform: translateZ(40px) translateY(0);
-            }
-            50% {
-                transform: translateZ(40px) translateY(-10px);
-            }
+        :global(html.motion-ok) .feed-phone-wrap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            /* le haut du téléphone dépasse en bas de l'écran pour inviter à faire défiler */
+            top: calc(100% - 9rem);
         }
     }
 </style>
 
 <script>
-    // Inclinaison 3D de l'image et boutons « aimantés » : souris uniquement, jamais si animations réduites
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (fine && !calm) {
-        const tilt = document.querySelector<HTMLElement>("[data-tilt]");
-        tilt?.addEventListener("pointermove", (e) => {
-            const r = tilt.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            tilt.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-        });
-        tilt?.addEventListener("pointerleave", () => (tilt.style.transform = ""));
+    const root = document.querySelector<HTMLElement>("[data-feed]");
+    if (root && document.documentElement.classList.contains("motion-ok")) {
+        const stage = root.querySelector<HTMLElement>("[data-feed-stage]")!;
+        const phone = root.querySelector<HTMLElement>("[data-feed-phone]")!;
+        const copy = root.querySelector<HTMLElement>("[data-feed-copy]")!;
+        const takeover = root.querySelector<HTMLElement>("[data-feed-takeover]")!;
+        const finalMsg = root.querySelector<HTMLElement>("[data-feed-final]")!;
+        const notifs = Array.from(root.querySelectorAll<HTMLElement>("[data-feed-notif]"));
+        const heart = root.querySelector<SVGElement>(".feed-heart");
+        const mobile = window.matchMedia("(max-width: 1023px)");
 
-        document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
-            el.addEventListener("pointermove", (e) => {
-                const r = el.getBoundingClientRect();
-                const x = e.clientX - r.left - r.width / 2;
-                const y = e.clientY - r.top - r.height / 2;
-                el.style.transform = `translate(${x * 0.2}px, ${y * 0.3}px)`;
+        const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+        const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+        const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+
+        let target = 0;
+        let current = 0;
+        let geo = { dx: 0, dy: 0, scale: 1, rise: 0 };
+
+        // Géométrie : où est le téléphone au repos, et de combien l'agrandir pour couvrir l'écran
+        const measure = () => {
+            phone.style.transform = "none";
+            const r = phone.getBoundingClientRect();
+            const s = stage.getBoundingClientRect();
+            const vw = stage.clientWidth;
+            const vh = stage.clientHeight;
+            const cx = r.left - s.left + r.width / 2;
+            const cy = r.top - s.top + r.height / 2;
+            // L'écran fait ~93 % du téléphone : on agrandit jusqu'à ce qu'il couvre tout
+            const scale = Math.max(vw / (r.width * 0.93), vh / (r.height * 0.93)) * 1.04;
+            // Sur mobile, le téléphone part de sous le texte : il monte d'abord au centre
+            const rise = mobile.matches ? cy - vh * 0.62 : 0;
+            geo = { dx: vw / 2 - cx, dy: vh / 2 - cy, scale, rise };
+            render(current);
+        };
+
+        const render = (p: number) => {
+            // 0 → 0,22 : le téléphone se met en place ; 0,1 → 0,45 : notifications ; 0,5 → 0,85 : l'écran envahit la page
+            const settle = ease(range(p, 0, 0.25));
+            const zoom = ease(range(p, 0.5, 0.86));
+            const sc = 1 + (geo.scale - 1) * zoom;
+            const ty = mobile.matches ? -geo.rise * settle + (geo.dy + geo.rise) * zoom : geo.dy * zoom;
+            const tx = geo.dx * zoom;
+            const tilt = mobile.matches ? 0 : (1 - settle) * -6 + 0;
+            phone.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc}) rotate(${tilt}deg)`;
+            // Le texte s'efface avant que le téléphone ne passe dessus (plus tôt sur mobile)
+            const fade = mobile.matches ? range(p, 0.02, 0.18) : range(p, 0.42, 0.6);
+            copy.style.opacity = String(1 - fade);
+            copy.style.transform = `translate3d(0, ${-fade * (mobile.matches ? 90 : 60)}px, 0)`;
+            notifs.forEach((n, i) => {
+                const t = ease(range(p, 0.12 + i * 0.1, 0.22 + i * 0.1));
+                n.style.opacity = String(t);
+                n.style.transform = `translateY(${(1 - t) * -12}px) scale(${0.96 + t * 0.04})`;
             });
-            el.addEventListener("pointerleave", () => (el.style.transform = ""));
-        });
+            heart?.setAttribute("fill", p > 0.15 ? "#e0245e" : "none");
+            heart?.setAttribute("stroke", p > 0.15 ? "#e0245e" : "currentColor");
+            takeover.style.opacity = String(range(p, 0.7, 0.86));
+            finalMsg.style.opacity = String(range(p, 0.84, 0.94));
+            finalMsg.style.transform = `translateY(${(1 - range(p, 0.84, 0.97)) * 30}px)`;
+        };
+
+        // Lissage : la scène suit le défilement avec un léger amorti
+        let raf = 0;
+        const loop = () => {
+            current += (target - current) * 0.14;
+            if (Math.abs(target - current) < 0.0005) current = target;
+            render(current);
+            raf = current === target ? 0 : requestAnimationFrame(loop);
+        };
+        const onScroll = () => {
+            const r = root.getBoundingClientRect();
+            target = clamp(-r.top / (r.height - window.innerHeight));
+            if (!raf) raf = requestAnimationFrame(loop);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", measure);
+        mobile.addEventListener("change", measure);
+        measure();
+        onScroll();
     }
 </script>
