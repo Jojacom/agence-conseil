@@ -30,10 +30,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
             </div>
         </div>
 
-        <ol class="lg:col-span-7 relative" data-no-reveal>
-            <li aria-hidden="true" class="absolute left-5 top-5 bottom-5 w-0.5 -translate-x-1/2 bg-box-border overflow-hidden list-none">
+        <div class="lg:col-span-7 relative">
+            <div aria-hidden="true" class="absolute left-5 top-5 bottom-5 w-0.5 -translate-x-1/2 bg-box-border overflow-hidden">
                 <span class="block h-full w-full bg-primaryv dark:bg-primary origin-top" style="transform: scaleY(0)" data-method-line></span>
-            </li>
+            </div>
+            <ol data-no-reveal>
             {steps.map((step, i) => (
                 <li class="method-step relative pl-16 pb-12 last:pb-0 lg:pb-0 lg:min-h-[50vh] lg:flex lg:flex-col lg:justify-center" data-step={i} data-title={step.title}>
                     <span aria-hidden="true" class="method-dot absolute left-0 top-0 lg:top-1/2 lg:-translate-y-1/2 w-10 h-10 rounded-full border-2 border-primaryv dark:border-primary bg-body text-primaryv dark:text-primary font-bold inline-flex justify-center items-center transition-colors duration-500">
@@ -48,7 +49,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
                     </div>
                 </li>
             ))}
-        </ol>
+            </ol>
+        </div>
     </Container>
 </section>
 
@@ -124,6 +126,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             },
             { passive: true },
         );
+        window.addEventListener("resize", update, { passive: true });
         update();
     }
 </script>
