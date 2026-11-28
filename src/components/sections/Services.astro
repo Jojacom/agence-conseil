@@ -18,10 +18,24 @@ import { services } from "../../utils/data";
                 </Paragraph>
             </div>
         </div>
-        <ul class="lg:col-span-8 grid sm:grid-cols-2 gap-x-10 gap-y-10">
+        <ul class="lg:col-span-8 grid sm:grid-cols-2 gap-x-10 gap-y-10" data-spot>
             {services.map((service) => (
                 <Service title={service.title} description={service.description} icon={service.icon} href={`/services/${service.slug}/`} />
             ))}
         </ul>
     </Container>
 </section>
+
+<script>
+    // Halo lumineux qui suit la souris sur les cartes de services
+    const list = document.querySelector<HTMLElement>("[data-spot]");
+    if (list && window.matchMedia("(hover: hover)").matches) {
+        list.addEventListener("pointermove", (e) => {
+            const card = (e.target as HTMLElement).closest<HTMLElement>(".spot");
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--x", `${e.clientX - r.left}px`);
+            card.style.setProperty("--y", `${e.clientY - r.top}px`);
+        });
+    }
+</script>

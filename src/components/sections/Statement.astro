@@ -1,0 +1,49 @@
+---
+// Trois phrases géantes qui glissent avec le défilement (texte réel, lisible sans animation)
+const lines = [
+    { text: "Être vu.", from: -1, color: "text-heading-1" },
+    { text: "Être choisi.", from: 1, color: "text-primaryv dark:text-primary" },
+    { text: "Être recommandé.", from: -1, color: "text-heading-1" },
+];
+---
+<section aria-labelledby="ambition-titre" class="relative overflow-x-clip py-10" data-statement>
+    <h2 id="ambition-titre" class="sr-only">Notre ambition pour votre entreprise</h2>
+    <div class="flex flex-col items-center gap-2 sm:gap-4" aria-hidden="true">
+        {lines.map((l) => (
+            <p class={`statement-line text-[10.5vw] sm:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tight whitespace-nowrap ${l.color}`} data-from={l.from}>
+                {l.text}
+            </p>
+        ))}
+    </div>
+    <p class="sr-only">Être vu, être choisi, être recommandé.</p>
+    <p class="mt-10 mx-auto max-w-xl px-5 text-center md:text-lg text-heading-3">
+        Votre visibilité en ligne, notre métier : nous faisons connaître votre entreprise, nous donnons envie de vous choisir, et nous faisons en sorte que vos clients parlent de vous.
+    </p>
+</section>
+
+<script>
+    const section = document.querySelector<HTMLElement>("[data-statement]");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (section && !calm) {
+        const lines = Array.from(section.querySelectorAll<HTMLElement>(".statement-line"));
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const r = section.getBoundingClientRect();
+            // 0 quand la section entre par le bas, 1 quand elle est centrée
+            const p = Math.min(1, Math.max(0, (window.innerHeight - r.top) / (window.innerHeight * 0.5 + r.height * 0.5)));
+            const shift = (1 - p) * 30; // en vw
+            lines.forEach((el) => {
+                const from = Number(el.dataset.from);
+                el.style.transform = `translateX(${from * shift}vw)`;
+            });
+        };
+        window.addEventListener("scroll", () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        update();
+    }
+</script>
