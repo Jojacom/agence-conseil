@@ -44,6 +44,8 @@ for (let x = 20, i = 0; x <= W; x += 20, i++) zig += ` L${x} ${i % 2 === 0 ? 4 :
         display: none;
     }
     :global(html.intro-on) .intro {
+        /* Sécurité : si le script ne se charge pas, le rideau disparaît seul après 4 s */
+        animation: intro-failsafe 0.3s linear 4s forwards;
         display: flex;
         position: fixed;
         inset: 0;
@@ -51,6 +53,13 @@ for (let x = 20, i = 0; x <= W; x += 20, i++) zig += ` L${x} ${i % 2 === 0 ? 4 :
         align-items: center;
         justify-content: center;
         cursor: pointer;
+    }
+    @keyframes intro-failsafe {
+        to {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
     }
     .intro-strips {
         position: absolute;

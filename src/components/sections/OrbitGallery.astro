@@ -319,8 +319,20 @@ for (let x = 15, i = 0; x <= W; x += 15, i++) zig += ` L${x} ${i % 2 === 0 ? 8 :
         let raf = 0;
         let lastFront = -1;
 
-        const radius = () => parseFloat(getComputedStyle(wrap).getPropertyValue("--radius")) * 16;
-        const lift = () => parseFloat(getComputedStyle(wrap).getPropertyValue("--lift")) || 0.3;
+        let R0 = 0;
+        let L0 = 0.3;
+        const readSizes = () => {
+            const cs = getComputedStyle(wrap);
+            R0 = parseFloat(cs.getPropertyValue("--radius")) * 16;
+            L0 = parseFloat(cs.getPropertyValue("--lift")) || 0.3;
+        };
+        readSizes();
+        window.addEventListener("resize", () => {
+            readSizes();
+            render();
+        });
+        const radius = () => R0;
+        const lift = () => L0;
 
         const render = () => {
             const R = radius();
@@ -399,10 +411,12 @@ for (let x = 15, i = 0; x <= W; x += 15, i++) zig += ` L${x} ${i % 2 === 0 ? 8 :
         scene.addEventListener(
             "click",
             (e) => {
-                if (moved > 6) {
+                // Seulement pour un clic souris ou tactile (e.detail > 0) : Entrée au clavier ouvre toujours l'image
+                if (e.detail > 0 && moved > 6) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                 }
+                moved = 0;
             },
             true,
         );
@@ -420,14 +434,16 @@ for (let x = 15, i = 0; x <= W; x += 15, i++) zig += ` L${x} ${i % 2 === 0 ? 8 :
         cards.forEach((card, i) => card.addEventListener("focusin", () => bringToFront(i)));
 
         // Pause hors écran et onglet masqué (batterie)
+        let inView = false;
+        const refresh = () => {
+            visible = inView && !document.hidden;
+            if (visible) start();
+        };
         new IntersectionObserver((entries) => {
-            visible = entries[0].isIntersecting;
-            if (visible) start();
+            inView = entries[0].isIntersecting;
+            refresh();
         }).observe(scene);
-        document.addEventListener("visibilitychange", () => {
-            visible = !document.hidden;
-            if (visible) start();
-        });
+        document.addEventListener("visibilitychange", refresh);
         render();
         start();
     }
