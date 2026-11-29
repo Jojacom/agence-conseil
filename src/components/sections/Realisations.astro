@@ -2,6 +2,7 @@
 import Container from "../shared/Container.astro";
 import Paragraph from "../shared/Paragraph.astro";
 import Title from "../shared/Title.astro";
+import OrbitGallery from "./OrbitGallery.astro";
 import { realisations, type Realisation } from "../../utils/realisations";
 
 export interface Props {
@@ -15,6 +16,8 @@ export interface Props {
     showAllLink?: boolean;
     /** Niveau du titre (h1 sur la page dédiée) */
     as?: "h1" | "h2";
+    /** Réalisations en orbite autour d'un globe (accueil) */
+    orbit?: boolean;
 }
 
 const {
@@ -24,6 +27,7 @@ const {
     limit,
     showAllLink = false,
     as = "h2",
+    orbit = false,
 } = Astro.props;
 const filtered = categories ? realisations.filter((r) => categories.includes(r.category)) : realisations;
 const items = limit ? filtered.slice(0, limit) : filtered;
@@ -36,7 +40,8 @@ const items = limit ? filtered.slice(0, limit) : filtered;
                 <Title id="realisations-titre" as={as} className={as === "h1" ? "text-3xl/tight sm:text-4xl/tight md:text-5xl/tight font-bold" : ""}>{title}</Title>
                 <Paragraph className="mt-4">{intro}</Paragraph>
             </div>
-            <ul class="mt-10 columns-1 sm:columns-2 lg:columns-3 gap-6 [&>li]:mb-6">
+            {orbit && <div class="mt-6"><OrbitGallery items={items} /></div>}
+            <ul class={`mt-10 columns-1 sm:columns-2 lg:columns-3 gap-6 [&>li]:mb-6 ${orbit ? "orbit-fallback" : ""}`}>
                 {items.map((r) => (
                     <li class="break-inside-avoid">
                         <figure class="group rounded-2xl border border-box-border bg-box-bg overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-box-shadow focus-within:-translate-y-1">
@@ -85,6 +90,9 @@ const items = limit ? filtered.slice(0, limit) : filtered;
 )}
 
 <style>
+    :global(html.motion-ok) .orbit-fallback {
+        display: none;
+    }
     @media (prefers-reduced-motion: no-preference) {
         .lightbox[open] .lightbox-img {
             animation: lightbox-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -102,8 +110,10 @@ const items = limit ? filtered.slice(0, limit) : filtered;
     // Visionneuse : clic sur une réalisation, flèches, clavier (← → Échap) et glissement du doigt
     document.querySelectorAll<HTMLElement>("#realisations").forEach((section) => {
         const dialog = section.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
-        const links = Array.from(section.querySelectorAll<HTMLAnchorElement>("[data-lightbox]"));
-        if (!dialog || !links.length || typeof dialog.showModal !== "function") return;
+        const allLinks = Array.from(section.querySelectorAll<HTMLAnchorElement>("[data-lightbox]"));
+        if (!dialog || !allLinks.length || typeof dialog.showModal !== "function") return;
+        // Seules les réalisations affichées (orbite ou grille) défilent dans la visionneuse
+        let links = allLinks;
         const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]")!;
         const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
         const counter = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
@@ -123,11 +133,12 @@ const items = limit ? filtered.slice(0, limit) : filtered;
             img.style.animation = "";
         };
 
-        links.forEach((link, i) =>
+        allLinks.forEach((link) =>
             link.addEventListener("click", (e) => {
                 e.preventDefault();
                 opener = link;
-                show(i);
+                links = allLinks.filter((l) => l.getClientRects().length > 0);
+                show(Math.max(0, links.indexOf(link)));
                 dialog.showModal();
                 document.body.classList.add("overflow-y-hidden!");
             }),

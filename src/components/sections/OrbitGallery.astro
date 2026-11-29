@@ -1,0 +1,450 @@
+---
+// « Le globe JOJACOM » : les réalisations tournent en orbite autour d'un globe aux couleurs de la charte.
+// 3D en CSS (sans WebGL) : léger pour les téléphones. Faire tourner au doigt ou à la souris, toucher une image
+// pour l'ouvrir dans la visionneuse. Affiché seulement si les animations sont autorisées (classe motion-ok) ;
+// sinon, la grille classique de la section Réalisations reste affichée.
+import type { Realisation } from "../../utils/realisations";
+
+export interface Props {
+    items: Realisation[];
+}
+const { items } = Astro.props;
+const W = 600;
+let zig = "M0 20";
+for (let x = 15, i = 0; x <= W; x += 15, i++) zig += ` L${x} ${i % 2 === 0 ? 8 : 32}`;
+---
+
+<div class="orbit-wrap" data-orbit>
+    <div class="orbit-scene" data-orbit-scene>
+        <div class="orbit-world" data-orbit-world>
+            <!-- Globe central -->
+            <div class="orbit-globe" aria-hidden="true">
+                <div class="orbit-globe-body">
+                    <svg viewBox="0 0 200 200" class="orbit-globe-grid">
+                        <g fill="none" stroke="rgb(255 255 255 / 0.22)" stroke-width="1">
+                            <ellipse cx="100" cy="100" rx="98" ry="30" />
+                            <ellipse cx="100" cy="100" rx="98" ry="62" />
+                            <line x1="2" y1="100" x2="198" y2="100" />
+                        </g>
+                        <g class="orbit-meridians" fill="none" stroke="rgb(255 255 255 / 0.22)" stroke-width="1">
+                            <ellipse cx="100" cy="100" rx="30" ry="98" />
+                            <ellipse cx="100" cy="100" rx="66" ry="98" />
+                            <line x1="100" y1="2" x2="100" y2="198" />
+                        </g>
+                    </svg>
+                    <span class="orbit-globe-shine"></span>
+                </div>
+                <span class="orbit-globe-glow"></span>
+                <p class="orbit-globe-label">JOJACOM</p>
+            </div>
+
+            <!-- Anneau des réalisations -->
+            <ul class="orbit-ring" data-orbit-ring data-no-reveal>
+                {items.map((r, i) => (
+                    <li class="orbit-card" style={`--i:${i}`} data-orbit-card>
+                        <a href={r.image} target="_blank" rel="noopener" data-lightbox data-caption={`${r.client} · ${r.title}`} class="orbit-link" draggable="false">
+                            <span class="orbit-img"><img src={r.image} alt={r.alt} width={r.width} height={r.height} loading="lazy" decoding="async" draggable="false" /></span>
+                            <span class="orbit-caption"><b>{r.client}</b><span>{r.title}</span></span>
+                            <span class="sr-only"> (agrandir l'image)</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+        <!-- Fil wax : trajectoire de l'orbite -->
+        <svg class="orbit-thread" viewBox={`0 0 ${W} 40`} preserveAspectRatio="none" aria-hidden="true"><path d={zig} /></svg>
+    </div>
+    <div class="mt-4 flex items-center justify-center gap-3">
+        <button type="button" class="orbit-btn" data-orbit-prev aria-label="Réalisation précédente">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+        </button>
+        <p class="min-w-40 text-center text-sm text-heading-3" aria-live="polite" data-orbit-label></p>
+        <button type="button" class="orbit-btn" data-orbit-next aria-label="Réalisation suivante">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+        </button>
+    </div>
+    <p class="mt-2 text-center text-xs text-heading-3">Faites tourner l'orbite au doigt ou à la souris · touchez une réalisation pour l'agrandir</p>
+</div>
+
+<style>
+    .orbit-wrap {
+        display: none;
+        --card-w: 7rem;
+        --card-h: 8.75rem;
+        --radius: 9.5rem;
+        --globe: 9.5rem;
+        --lift: 0.62;
+    }
+    @media (min-width: 640px) {
+        .orbit-wrap {
+            --card-w: 9.5rem;
+            --card-h: 11.75rem;
+            --radius: 16rem;
+            --globe: 12rem;
+            --lift: 0.4;
+        }
+    }
+    @media (min-width: 1024px) {
+        .orbit-wrap {
+            --card-w: 11rem;
+            --card-h: 13.5rem;
+            --radius: 25rem;
+            --globe: 15rem;
+            --lift: 0.28;
+        }
+    }
+    :global(html.motion-ok) .orbit-wrap {
+        display: block;
+    }
+
+    .orbit-scene {
+        position: relative;
+        height: calc(var(--globe) + var(--card-h) * 1.6 + var(--radius) * var(--lift) * 0.6 + 4rem);
+        perspective: 1600px;
+        perspective-origin: 50% 30%;
+        overflow: hidden;
+        touch-action: pan-y;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .orbit-scene.is-dragging {
+        cursor: grabbing;
+    }
+    .orbit-world {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform: rotateX(-8deg);
+    }
+
+    /* Globe */
+    .orbit-globe {
+        position: absolute;
+        left: 50%;
+        top: 36%;
+        width: var(--globe);
+        height: var(--globe);
+        margin: calc(var(--globe) / -2) 0 0 calc(var(--globe) / -2);
+        transform: translateZ(0);
+    }
+    .orbit-globe-body {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 32% 28%, #3b5bdb 0%, #1e3a8a 38%, #172554 70%, #0b1023 100%);
+        box-shadow:
+            inset -1.2rem -1.2rem 2.5rem rgb(0 0 0 / 0.45),
+            inset 0.6rem 0.6rem 1.5rem rgb(255 255 255 / 0.12);
+    }
+    .orbit-globe-grid {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+    .orbit-globe-shine {
+        position: absolute;
+        left: 18%;
+        top: 12%;
+        width: 34%;
+        height: 22%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgb(255 255 255 / 0.35), transparent 70%);
+    }
+    .orbit-globe-glow {
+        position: absolute;
+        inset: -18%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(242 135 41 / 0.28), transparent 65%);
+        z-index: -1;
+    }
+    .orbit-globe-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        font-size: calc(var(--globe) / 9);
+        color: #fff;
+    }
+    /* Sur téléphone, les cartes passent souvent devant : le nom est retiré du globe */
+    @media (max-width: 639px) {
+        .orbit-globe-label {
+            display: none;
+        }
+    }
+
+    /* Anneau et cartes */
+    .orbit-ring {
+        position: absolute;
+        left: 50%;
+        top: 36%;
+        transform-style: preserve-3d;
+    }
+    .orbit-card {
+        position: absolute;
+        width: var(--card-w);
+        height: var(--card-h);
+        margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
+        transform-style: preserve-3d;
+        will-change: transform;
+    }
+    .orbit-link {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 18px 40px -18px rgb(23 37 84 / 0.55);
+        outline-offset: 4px;
+        -webkit-user-drag: none;
+    }
+    .orbit-img {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+    }
+    .orbit-img img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+    }
+    .orbit-caption {
+        display: block;
+        padding: 0.45rem 0.6rem 0.55rem;
+        font-size: 0.7rem;
+        line-height: 1.25;
+        color: #1f2937;
+        background: #fff;
+        border-top: 1px solid #eef0f3;
+    }
+    .orbit-caption b {
+        display: block;
+        color: #172554;
+        font-size: 0.75rem;
+    }
+    .orbit-caption span {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    /* Voile des cartes à l'arrière (profondeur) */
+    .orbit-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: #0b1023;
+        opacity: var(--shade, 0);
+        pointer-events: none;
+    }
+    .orbit-link {
+        position: relative;
+    }
+    /* Reflet qui balaie les cartes de devant */
+    .orbit-link::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+        transform: translateX(var(--shine, -120%));
+        pointer-events: none;
+    }
+
+    .orbit-thread {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 0.25rem;
+        width: 84%;
+        height: 1.25rem;
+        pointer-events: none;
+    }
+    .orbit-thread path {
+        fill: none;
+        stroke: #f28729;
+        stroke-width: 2.5;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+    }
+    .orbit-btn {
+        display: inline-flex;
+        width: 2.75rem;
+        height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        border: 1px solid rgb(var(--box-border));
+        color: rgb(var(--heading-1));
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+    .orbit-btn:hover {
+        border-color: var(--color-primaryv);
+        background: rgb(166 82 75 / 0.08);
+    }
+</style>
+
+<script>
+    const wrap = document.querySelector<HTMLElement>("[data-orbit]");
+    if (wrap && document.documentElement.classList.contains("motion-ok")) {
+        const scene = wrap.querySelector<HTMLElement>("[data-orbit-scene]")!;
+        const ring = wrap.querySelector<HTMLElement>("[data-orbit-ring]")!;
+        const cards = Array.from(wrap.querySelectorAll<HTMLElement>("[data-orbit-card]"));
+        const label = wrap.querySelector<HTMLElement>("[data-orbit-label]")!;
+        const meridians = wrap.querySelector<SVGGElement>(".orbit-meridians");
+        const n = cards.length;
+        const step = 360 / n;
+
+        let angle = 0; // rotation actuelle de l'orbite (degrés)
+        let velocity = 0; // degrés par image
+        let target: number | null = null; // rotation visée (boutons, clavier)
+        const AUTO = -0.07; // rotation automatique lente
+        let dragging = false;
+        let moved = 0;
+        let lastX = 0;
+        let visible = true;
+        let raf = 0;
+        let lastFront = -1;
+
+        let R0 = 0;
+        let L0 = 0.3;
+        const readSizes = () => {
+            const cs = getComputedStyle(wrap);
+            R0 = parseFloat(cs.getPropertyValue("--radius")) * 16;
+            L0 = parseFloat(cs.getPropertyValue("--lift")) || 0.3;
+        };
+        readSizes();
+        window.addEventListener("resize", () => {
+            readSizes();
+            render();
+        });
+        const radius = () => R0;
+        const lift = () => L0;
+
+        const render = () => {
+            const R = radius();
+            const L = lift();
+            let front = 0;
+            let best = -2;
+            cards.forEach((card, i) => {
+                const a = ((angle + i * step) * Math.PI) / 180;
+                const z = Math.cos(a); // 1 = devant, -1 = derrière
+                const x = Math.sin(a);
+                // Les cartes restent face au visiteur et passent devant puis derrière le globe
+                card.style.transform = `translate3d(${x * R}px, ${z * R * L}px, ${z * R}px)`;
+                const link = card.firstElementChild as HTMLElement;
+                link.style.setProperty("--shade", String(Math.max(0, (0.3 - z) * 0.38).toFixed(3)));
+                link.style.setProperty("--shine", z > 0.4 ? `${(-x * 140).toFixed(1)}%` : "-160%");
+                if (z > best) {
+                    best = z;
+                    front = i;
+                }
+            });
+            if (meridians) meridians.style.transform = `translateX(${((angle * 0.6) % 66).toFixed(2)}px)`;
+            if (front !== lastFront) {
+                lastFront = front;
+                label.textContent = (cards[front].querySelector("[data-caption]") as HTMLElement)?.dataset.caption ?? "";
+            }
+        };
+
+        const loop = () => {
+            raf = 0;
+            if (!visible) return;
+            if (!dragging) {
+                if (target !== null) {
+                    const d = target - angle;
+                    angle += d * 0.12;
+                    if (Math.abs(d) < 0.05) {
+                        angle = target;
+                        target = null;
+                    }
+                } else {
+                    velocity *= 0.95; // ralentissement doux après le geste
+                    angle += velocity + (Math.abs(velocity) < 0.08 ? AUTO : 0);
+                }
+            }
+            render();
+            raf = requestAnimationFrame(loop);
+        };
+        const start = () => {
+            if (!raf) raf = requestAnimationFrame(loop);
+        };
+
+        // Faire tourner au doigt ou à la souris
+        scene.addEventListener("pointerdown", (e) => {
+            dragging = true;
+            moved = 0;
+            lastX = e.clientX;
+            velocity = 0;
+            target = null;
+            scene.classList.add("is-dragging");
+        });
+        window.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - lastX;
+            lastX = e.clientX;
+            moved += Math.abs(dx);
+            const d = dx * 0.25;
+            angle += d;
+            velocity = d;
+        });
+        const end = () => {
+            dragging = false;
+            scene.classList.remove("is-dragging");
+        };
+        window.addEventListener("pointerup", end);
+        window.addEventListener("pointercancel", end);
+        // Après un glissement, le relâchement n'ouvre pas l'image
+        scene.addEventListener(
+            "click",
+            (e) => {
+                // Seulement pour un clic souris ou tactile (e.detail > 0) : Entrée au clavier ouvre toujours l'image
+                if (e.detail > 0 && moved > 6) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+                moved = 0;
+            },
+            true,
+        );
+
+        // Amener une réalisation au premier plan (boutons, clavier)
+        const bringToFront = (i: number) => {
+            const desired = -i * step;
+            const k = Math.round((angle - desired) / 360);
+            target = desired + k * 360;
+            velocity = 0;
+            start();
+        };
+        wrap.querySelector("[data-orbit-prev]")?.addEventListener("click", () => bringToFront((lastFront - 1 + n) % n));
+        wrap.querySelector("[data-orbit-next]")?.addEventListener("click", () => bringToFront((lastFront + 1) % n));
+        cards.forEach((card, i) => card.addEventListener("focusin", () => bringToFront(i)));
+
+        // Pause hors écran et onglet masqué (batterie)
+        let inView = false;
+        const refresh = () => {
+            visible = inView && !document.hidden;
+            if (visible) start();
+        };
+        new IntersectionObserver((entries) => {
+            inView = entries[0].isIntersecting;
+            refresh();
+        }).observe(scene);
+        document.addEventListener("visibilitychange", refresh);
+        render();
+        start();
+    }
+</script>
