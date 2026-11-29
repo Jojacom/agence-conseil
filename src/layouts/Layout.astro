@@ -112,6 +112,8 @@ const jsonLd = [businessJsonLd, ...pageJsonLd];
         try {
           var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           var saveData = navigator.connection && navigator.connection.saveData;
+          // Animations riches (orbite des réalisations…) seulement si autorisées
+          if (!calm && !saveData) document.documentElement.classList.add("motion-ok");
           if (!calm && !saveData && !sessionStorage.getItem("jojacom-intro")) {
             sessionStorage.setItem("jojacom-intro", "1");
             document.documentElement.classList.add("intro-on");
