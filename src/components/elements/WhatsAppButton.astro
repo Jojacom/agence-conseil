@@ -19,7 +19,7 @@ import { whatsappLink } from "../../utils/site";
     // à l'écran : tous deux ont déjà leurs propres liens WhatsApp, et le bouton
     // y recouvrirait du contenu (numéro d'appel, formulaire).
     const floatBtn = document.querySelector<HTMLAnchorElement>("[data-whatsapp-float]");
-    const zones = [...document.querySelectorAll<HTMLElement>("#contact, [data-hide-float]")];
+    const zones = [...document.querySelectorAll<HTMLElement>("#accueil, #contact, [data-hide-float]")];
     if (floatBtn && zones.length && "IntersectionObserver" in window) {
         const visible = new Set<Element>();
         const observer = new IntersectionObserver((entries) => {

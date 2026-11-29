@@ -97,7 +97,8 @@
   /* Ouverture de l'accueil */
   .hero-in {
     animation: hero-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: var(--d, 0ms);
+    /* --intro : attente de la fin de l'animation d'entrée (première page de la visite) */
+    animation-delay: calc(var(--d, 0ms) + var(--intro, 0ms));
   }
   @keyframes hero-in {
     from {
@@ -107,6 +108,7 @@
   }
   .hero-img {
     animation: hero-img 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--intro, 0ms);
   }
   @keyframes hero-img {
     from {
@@ -120,7 +122,8 @@
   }
   .hero-mark::after {
     transform: scaleX(0);
-    animation: hero-mark 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s forwards;
+    animation: hero-mark 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation-delay: calc(0.7s + var(--intro, 0ms));
   }
   @keyframes hero-mark {
     to {
@@ -167,4 +170,9 @@
   @view-transition {
     navigation: none;
   }
+}
+
+/* Animation d'entrée en cours : l'ouverture de la page attend la levée du rideau */
+html.intro-on {
+  --intro: 2200ms;
 }
