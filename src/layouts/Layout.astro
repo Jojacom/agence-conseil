@@ -245,8 +245,38 @@ const jsonLd = [businessJsonLd, ...pageJsonLd];
     scroll-behavior: smooth;
     scroll-padding-top: 1.5rem;
   }
+  /* Polices de secours calées sur les mesures de Raleway (largeur, hauteurs de ligne) :
+     le texte occupe la même place avant et après l'arrivée de Raleway,
+     donc la page ne bouge plus quand la police finit de se charger.
+     Arial : largeurs mesurées sur le texte du site (normal et gras) ; Roboto (Android) : Capsize. */
+  @font-face {
+    font-family: "Raleway Fallback";
+    font-weight: 100 599;
+    src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+    ascent-override: 91.28%;
+    descent-override: 22.72%;
+    line-gap-override: 0%;
+    size-adjust: 102.98%;
+  }
+  @font-face {
+    font-family: "Raleway Fallback";
+    font-weight: 600 900;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+    ascent-override: 95.64%;
+    descent-override: 23.81%;
+    line-gap-override: 0%;
+    size-adjust: 98.29%;
+  }
+  @font-face {
+    font-family: "Raleway Fallback Android";
+    src: local("Roboto"), local("Roboto-Regular");
+    ascent-override: 90.31%;
+    descent-override: 22.48%;
+    line-gap-override: 0%;
+    size-adjust: 104.09%;
+  }
   body {
-    font-family: "Raleway Variable", "Raleway", sans-serif;
+    font-family: "Raleway Variable", "Raleway Fallback", "Raleway Fallback Android", sans-serif;
   }
 
   /* Focus clavier visible partout */
