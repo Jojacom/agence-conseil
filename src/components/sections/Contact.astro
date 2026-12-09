@@ -7,7 +7,7 @@ import { services } from "../../utils/data";
 import { site, whatsappLink } from "../../utils/site";
 
 const field =
-    "mt-2 w-full rounded-2xl border border-box-border bg-body px-4 py-3 text-heading-2 placeholder:text-heading-3/80 focus:border-primaryv aria-invalid:border-red-700 aria-invalid:border-2 dark:aria-invalid:border-red-400";
+    "mt-2 w-full rounded-2xl border border-box-border bg-body px-4 py-3 text-heading-2 placeholder:text-heading-3/80 focus:border-primaryv aria-invalid:border-red-700 aria-invalid:ring-1 aria-invalid:ring-red-700 dark:aria-invalid:border-red-400 dark:aria-invalid:ring-red-400";
 const label = "block text-sm font-semibold text-heading-2";
 ---
 
@@ -82,7 +82,6 @@ const label = "block text-sm font-semibold text-heading-2";
                         <label for="c-message" class={label}>Votre projet <span aria-hidden="true">*</span></label>
                         <textarea id="c-message" name="message" rows="4" required placeholder="Votre activité, vos objectifs, vos délais…" class={field}></textarea>
                     </div>
-                    <p data-form-error id="c-erreur" role="alert" class="sm:col-span-2 text-sm font-semibold text-red-700 dark:text-red-400 empty:hidden"></p>
                     <div class="sm:col-span-2 flex flex-col sm:flex-row gap-3">
                         <button type="submit" value="whatsapp" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold bg-[#0F7A41] text-white hover:bg-[#0b5e32] transition">
                             Envoyer par WhatsApp
@@ -91,6 +90,8 @@ const label = "block text-sm font-semibold text-heading-2";
                             Envoyer par e-mail
                         </button>
                     </div>
+                    <!-- Sous les boutons : quand l'erreur apparaît, rien ne bouge au-dessus du bouton qu'on vient de toucher. -->
+                    <p data-form-error id="c-erreur" role="alert" class="sm:col-span-2 text-sm font-semibold text-red-700 dark:text-red-400 empty:hidden"></p>
                     <p class="sm:col-span-2 text-xs text-heading-3">
                         Votre message s'ouvre dans WhatsApp ou dans votre messagerie : il vous suffit de l'envoyer. Aucune donnée n'est enregistrée sur ce site.
                     </p>
