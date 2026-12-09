@@ -24,11 +24,11 @@ const hasProof = clients.length > 0 || cases.length > 0 || testimonials.length >
                         <li>
                             {c.url ? (
                                 <a href={c.url} target="_blank" rel="noopener noreferrer" class="block">
-                                    <img src={c.logo} alt={c.name} class="h-10 sm:h-12 w-auto" loading="lazy" decoding="async" />
+                                    <img src={c.logo} alt={c.name} width={c.width} height={c.height} class="h-10 sm:h-12 w-auto" loading="lazy" decoding="async" />
                                     <span class="sr-only"> (nouvel onglet)</span>
                                 </a>
                             ) : (
-                                <img src={c.logo} alt={c.name} class="h-10 sm:h-12 w-auto" loading="lazy" decoding="async" />
+                                <img src={c.logo} alt={c.name} width={c.width} height={c.height} class="h-10 sm:h-12 w-auto" loading="lazy" decoding="async" />
                             )}
                         </li>
                     ))}
