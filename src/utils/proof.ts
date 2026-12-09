@@ -6,10 +6,14 @@
 //
 // Images : déposez-les dans public/preuves/ et indiquez le chemin, par exemple
 // "/preuves/logo-client.webp" (format WebP ou SVG de préférence).
+// Pour les logos, indiquez aussi la largeur et la hauteur réelles du fichier :
+// la place du logo est réservée avant son chargement et la page ne bouge pas.
 
 export interface ClientLogo {
     name: string;   // Nom du client, utilisé aussi comme texte alternatif
     logo: string;   // Chemin de l'image, ex. "/preuves/boutique-awa.svg"
+    width: number;  // Largeur réelle du fichier en pixels (ex. 240)
+    height: number; // Hauteur réelle du fichier en pixels (ex. 96)
     url?: string;   // Site du client (facultatif)
 }
 
