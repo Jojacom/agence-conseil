@@ -6,8 +6,8 @@ export const site = {
     email: "contact@jojacom.online",
     phoneDisplay: "+221 75 447 29 75",
     phoneHref: "+221754472975",
-    whatsapp: "221771753636",
-    whatsappDisplay: "+221 77 175 36 36",
+    whatsapp: "221771847575",
+    whatsappDisplay: "+221 77 184 75 75",
     // Adresse identique à la fiche Google (Google Business Profile)
     address: "Villa n°168, Cité Sipres II",
     district: "Cité Sipres II",
