@@ -12,6 +12,7 @@ export const profil = {
     name: "Marcel Junior Dasylva",
     role: "Directeur artistique, directeur général de JOJACOM",
     photo: "/portfolio/marcel-dasylva.webp",
+    linkedin: "https://www.linkedin.com/in/marcel-dasylva-b05223187/",
     bio: [
         "Graphiste, directeur artistique et spécialiste de l'impression, Marcel Junior Dasylva conçoit et fabrique des supports de communication depuis 2009, entre Dakar et Conakry.",
         "Formé aux arts plastiques (École nationale des Arts de Dakar), à l'infographie (Sup'Info), à la communication (Université Libre de Dakar) et au multimédia (Sun Hitech 3), il a appris le métier au cœur de l'imprimerie : PAO, prépresse, CTP, impression numérique et offset, d'Imprimerie Horizons à Imprimerie Verdure Guinée et au complexe polygraphique Patrice Lumumba.",
