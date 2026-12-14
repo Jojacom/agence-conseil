@@ -3,7 +3,9 @@
 // (noms, téléphones, e-mails de particuliers) ni marques de tiers non autorisées.
 // Images : public/realisations/, format WebP, 1400 px maximum.
 
-export type RealisationCategory = "Identité visuelle" | "Supports imprimés" | "Signalétique" | "Packaging" | "Visuels digitaux";
+export type RealisationCategory =
+    | "Identité visuelle" | "Supports imprimés" | "Signalétique" | "Packaging" | "Visuels digitaux"
+    | "Affichage" | "Édition" | "Événementiel" | "Textile";
 
 export interface Realisation {
     client: string;
@@ -13,6 +15,8 @@ export interface Realisation {
     width: number;
     height: number;
     alt: string;                // description pour Google et les lecteurs d'écran
+    year?: string;              // seulement si l'année est connue
+    note?: string;              // mention obligatoire (simulation, image générée par IA…)
 }
 
 export const realisations: Realisation[] = [
@@ -23,6 +27,15 @@ export const realisations: Realisation[] = [
         image: "/realisations/banniere-lets-move-dakar-2026-oms.webp",
         width: 1134, height: 567,
         alt: "Bannière jaune et orange « Let's Move Dakar 2026 » de l'Organisation mondiale de la Santé, avec la mascotte lion des Jeux Olympiques de la Jeunesse et des silhouettes d'athlètes",
+    },
+    {
+        client: "Pro Clean Thiès",
+        title: "Bandeaux de façade d'un pressing",
+        category: "Signalétique",
+        image: "/realisations/bandeau-pro-clean-thies.webp",
+        width: 1400, height: 770,
+        alt: "Bandeau de façade Pro Clean Thiès « Pressing Blanchisserie » en bleu et vert, avec pile de linge plié, machine et numéros de téléphone du pressing",
+        year: "2026",
     },
     {
         client: "Caisse de Sécurité Sociale",
@@ -167,5 +180,24 @@ export const realisations: Realisation[] = [
         image: "/realisations/cadre-photo-lets-move-dakar-2026-oms.webp",
         width: 709, height: 850,
         alt: "Cadre photo géant jaune et orange « Let's Move Dakar 2026 » avec la mascotte lion et les thèmes du Sport & Health Lab",
+    },
+    {
+        client: "JOJACOM",
+        title: "Affiche « Ensemble illuminons Octobre Rose »",
+        category: "Visuels digitaux",
+        image: "/realisations/affiche-octobre-rose-jojacom.webp",
+        width: 897, height: 1004,
+        alt: "Affiche violette et rose Octobre Rose de JOJACOM : un homme en tenue traditionnelle et turban, ordinateur portable sur les genoux, et le message « Ensemble illuminons Octobre Rose »",
+        year: "2024",
+        note: "Personnage généré par intelligence artificielle.",
+    },
+    {
+        client: "Porteur de projet privé",
+        title: "Dossier de demande de financement (12 pages)",
+        category: "Supports imprimés",
+        image: "/realisations/dossier-embouche-bovine.webp",
+        width: 1082, height: 1400,
+        alt: "Couverture du dossier « Projet individuel d'embouche bovine » : baobab et bovins en silhouette sur fond vert, demande de financement auprès de la DER/FJ, nom du porteur masqué",
+        year: "2026",
     },
 ];
