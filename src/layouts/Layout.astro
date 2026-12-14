@@ -3,6 +3,7 @@ import Footer from "../components/elements/Footer.astro";
 import Navbar from "../components/elements/Navbar.astro";
 import WhatsAppButton from "../components/elements/WhatsAppButton.astro";
 import IntroCurtain from "../components/elements/IntroCurtain.astro";
+import MarcelIntroVideo from "../components/elements/MarcelIntroVideo.astro";
 import { site } from "../utils/site";
 import { services } from "../utils/data";
 import { ogKey } from "../utils/og";
@@ -136,6 +137,7 @@ const jsonLd = [businessJsonLd, ...pageJsonLd];
     <slot />
     <Footer />
     <WhatsAppButton />
+    <MarcelIntroVideo />
 
     <script>
       // Bascule du thème clair / sombre
