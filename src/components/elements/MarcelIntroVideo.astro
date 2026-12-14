@@ -157,6 +157,17 @@
             if (e.target === dialog) goToPage();
         });
 
+        // Retour arrière (page restaurée depuis le cache du navigateur) : on referme tout pour ne pas bloquer la page
+        window.addEventListener("pageshow", (e) => {
+            if (!e.persisted) return;
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+            dialog.classList.remove("is-visible");
+            if (dialog.open) dialog.close();
+            leaving = false;
+        });
+
         // Liens vers la page de Marcel, où qu'ils soient
         document.addEventListener("click", (e) => {
             if (!(e.target instanceof Element)) return;
@@ -164,6 +175,8 @@
             if (!link) return;
             // Nouvel onglet, clic du milieu, touches de modification : comportement normal
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank") return;
+            // Déjà sur la page de Marcel : pas de vidéo
+            if (location.pathname === "/marcel-dasylva/") return;
             if (!canPlay()) return;
             e.preventDefault();
             open(link.href);
