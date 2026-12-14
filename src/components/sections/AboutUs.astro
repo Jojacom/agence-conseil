@@ -3,6 +3,7 @@ import Container from "../shared/Container.astro";
 import Paragraph from "../shared/Paragraph.astro";
 import Title from "../shared/Title.astro";
 import { team } from "../../utils/proof";
+import { profil } from "../../utils/portfolio";
 ---
 
 <section id="about-us" aria-labelledby="about-titre">
@@ -22,6 +23,21 @@ import { team } from "../../utils/proof";
                 JOJACOM est une agence de communication digitale installée à Dakar. Nous connaissons le marché local, ses
                 habitudes et ses canaux, et nous mettons cette connaissance au service des entreprises qui veulent grandir en ligne.
             </Paragraph>
+            <!-- Le directeur : lien vers sa page (précédé de la vidéo « Le trait » une fois par visite) -->
+            <a href="/marcel-dasylva/" class="group mt-8 flex items-center gap-4 sm:gap-5 rounded-3xl border border-box-border bg-box-bg p-4 sm:p-5 transition hover:border-primaryv dark:hover:border-primary hover:shadow-lg hover:shadow-box-shadow">
+                <span class="relative flex-none">
+                    <img src={profil.photo} alt="" width="160" height="160" loading="lazy" decoding="async" class="h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-2 ring-primaryv/30 dark:ring-primary/40" />
+                    <span aria-hidden="true" class="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primaryv text-white shadow-md">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4 translate-x-px" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                    </span>
+                </span>
+                <span class="min-w-0">
+                    <span class="block text-lg font-semibold text-heading-1">{profil.name}</span>
+                    <span class="block text-sm text-heading-3">{profil.role}</span>
+                    <span class="mt-2 hidden sm:block text-heading-3">Il conçoit et fabrique des supports de communication depuis 2009, entre Dakar et Conakry.</span>
+                    <span class="mt-2 inline-block font-semibold text-primaryv dark:text-primary group-hover:underline underline-offset-4">Découvrir le parcours et le portfolio de Marcel →</span>
+                </span>
+            </a>
             {team.length > 0 ? (
                 <ul class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-6" aria-label="L'équipe">
                     {team.map((m) => (
