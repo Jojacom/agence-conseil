@@ -10,6 +10,7 @@ export const GET: APIRoute = async () => {
         "/",
         "/agence-digitale-dakar/",
         "/realisations/",
+        "/marcel-dasylva/",
         ...services.map((s) => `/services/${s.slug}/`),
         "/blog/",
         ...posts.map((p) => `/blog/${p.id}/`),

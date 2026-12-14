@@ -32,6 +32,7 @@ export const GET: APIRoute = async () => {
         `- [Accueil](${site.url}/) : présentation de l'agence, services, méthode et contact`,
         `- [Agence digitale à Dakar](${site.url}/agence-digitale-dakar/) : pourquoi choisir une agence basée à Dakar, questions fréquentes`,
         `- [Réalisations](${site.url}/realisations/) : exemples de projets (identité visuelle, supports imprimés, signalétique, packaging, visuels digitaux)`,
+        `- [Marcel Junior Dasylva](${site.url}/marcel-dasylva/) : parcours et portfolio du directeur artistique de JOJACOM (projets réalisés avant la création de l'agence)`,
         `- [Blog](${site.url}/blog/) : conseils digitaux pour les entreprises du Sénégal`,
         "",
         "## Articles du blog",

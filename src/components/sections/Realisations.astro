@@ -6,6 +6,8 @@ import OrbitGallery from "./OrbitGallery.astro";
 import { realisations, type Realisation } from "../../utils/realisations";
 
 export interface Props {
+    /** Liste à afficher (par défaut : les réalisations de JOJACOM) */
+    items?: Realisation[];
     /** Limiter à certaines catégories (pages de service) */
     categories?: Realisation["category"][];
     title?: string;
@@ -21,6 +23,7 @@ export interface Props {
 }
 
 const {
+    items: source = realisations,
     categories,
     title = "Nos réalisations",
     intro = "Logos, supports imprimés, signalétique : quelques projets réalisés pour des entreprises du Sénégal et d'Afrique de l'Ouest.",
@@ -29,7 +32,7 @@ const {
     as = "h2",
     orbit = false,
 } = Astro.props;
-const filtered = categories ? realisations.filter((r) => categories.includes(r.category)) : realisations;
+const filtered = categories ? source.filter((r) => categories.includes(r.category)) : source;
 const items = limit ? filtered.slice(0, limit) : filtered;
 ---
 
@@ -45,7 +48,7 @@ const items = limit ? filtered.slice(0, limit) : filtered;
                 {items.map((r) => (
                     <li class="break-inside-avoid">
                         <figure class="group rounded-2xl border border-box-border bg-box-bg overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-box-shadow focus-within:-translate-y-1">
-                            <a href={r.image} class="relative block bg-white overflow-hidden" target="_blank" rel="noopener" data-lightbox data-caption={`${r.client} · ${r.title}`}>
+                            <a href={r.image} class="relative block bg-white overflow-hidden" target="_blank" rel="noopener" data-lightbox data-caption={`${r.client} · ${r.title}${r.year ? ` · ${r.year}` : ""}${r.note ? ` · ${r.note}` : ""}`}>
                                 <img src={r.image} alt={r.alt} width={r.width} height={r.height} loading="lazy" decoding="async" class="w-full h-auto transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
                                 <span aria-hidden="true" class="absolute right-3 top-3 inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/55 text-white opacity-0 scale-90 transition duration-300 group-hover:opacity-100 group-hover:scale-100">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
@@ -54,7 +57,8 @@ const items = limit ? filtered.slice(0, limit) : filtered;
                             </a>
                             <figcaption class="px-4 py-3">
                                 <span class="block font-semibold text-heading-1">{r.client}</span>
-                                <span class="block text-sm text-heading-3">{r.title} · {r.category}</span>
+                                <span class="block text-sm text-heading-3">{r.title} · {r.category}{r.year && ` · ${r.year}`}</span>
+                                {r.note && <span class="mt-1 block text-xs italic text-heading-3">{r.note}</span>}
                             </figcaption>
                         </figure>
                     </li>
