@@ -31,6 +31,7 @@ const jsonLd = [
             jobTitle: "Directeur artistique",
             image: `${site.url}${profil.photo}`,
             worksFor: { "@id": `${site.url}/#entreprise` },
+            sameAs: [profil.linkedin],
             description: profil.bio[0],
         },
         hasPart: portfolio.map((r) => ({
@@ -63,7 +64,10 @@ const jsonLd = [
                     <div class="mt-8 flex items-center gap-5">
                         <img src={profil.photo} alt={`Portrait de ${profil.name}`} width="286" height="286" fetchpriority="high"
                             class="w-20 h-20 sm:w-24 sm:h-24 flex-none rounded-full object-cover border border-box-border" />
-                        <p class="text-sm sm:text-base font-semibold text-primaryv dark:text-primary">{profil.role}</p>
+                        <div>
+                            <p class="text-sm sm:text-base font-semibold text-primaryv dark:text-primary">{profil.role}</p>
+                            <a href={profil.linkedin} target="_blank" rel="noopener me" class="mt-1 inline-block text-sm text-heading-2 underline underline-offset-4 hover:text-primaryv dark:hover:text-primary">Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
+                        </div>
                     </div>
                     <h1 id="page-titre" class="mt-6 text-3xl/tight sm:text-4xl/tight md:text-5xl/tight font-bold text-heading-1">
                         Marcel Junior Dasylva, de l'idée à l'impression
